@@ -4,6 +4,7 @@ ADDR=$1
 INTERFACE="${INTERFACE:-eth0}"
 SUBNET="${SUBNET:-24}"
 MTU="${MTU:-1500}"
+BMTU="${BMTU:-$MTU}"
 
 if [[ ! -v ADDR ]]; then
   echo ADDR must be defined
@@ -30,7 +31,7 @@ may-fail=true
 never-default=true
 [proxy]
 [802-3-ethernet]
-mtu=${MTU}
+mtu=${BMTU}
 EOF
 
 cat > /etc/NetworkManager/system-connections/int-main.nmconnection <<EOF
@@ -67,7 +68,7 @@ master=ovsbr0
 slave-type=ovs-bridge
 [ovs-port]
 [802-3-ethernet]
-mtu=1500
+mtu=${MTU}
 EOF
 
 cat > /etc/NetworkManager/system-connections/${INTERFACE}.nmconnection <<EOF
@@ -82,7 +83,7 @@ slave-type=ovs-port
 [ovs-interface]
 type=system
 [802-3-ethernet]
-mtu=${MTU}
+mtu=${BMTU}
 EOF
 
 cat > /etc/NetworkManager/system-connections/ovs-port-${INTERFACE}.nmconnection <<EOF
@@ -95,7 +96,7 @@ master=ovsbr0
 slave-type=ovs-bridge
 [ovs-port]
 [802-3-ethernet]
-mtu=${MTU}
+mtu=${BMTU}
 EOF
 
 chmod 600 /etc/NetworkManager/system-connections/*
