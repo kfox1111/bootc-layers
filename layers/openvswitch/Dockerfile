@@ -6,7 +6,7 @@ ARG OPENVSWITCH_VERSION=3.4
 
 RUN \
   if [ "x$RHN_EXTRA_REPO" != "x" ]; then \
-    subscription-manager repos --enable="$RHN_EXTRA_REPO"; \
+    (subscription-manager repos --enable="$RHN_EXTRA_REPO" || (subscription-manager repos --list && false); \
   else \
     dnf install -y centos-release-nfv-openvswitch; \
   fi && \
